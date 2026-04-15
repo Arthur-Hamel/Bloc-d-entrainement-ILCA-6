@@ -1,0 +1,576 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+.app{padding:1.5rem 0 3rem;font-family:var(--font-sans);max-width:720px;}
+.app-title{font-size:22px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px;}
+.app-sub{font-size:13px;color:var(--color-text-secondary);margin-bottom:24px;}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:12px;}
+.section-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--color-text-tertiary);margin-bottom:12px;}
+.params-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.param-block{display:flex;flex-direction:column;gap:6px;}
+.param-label{font-size:13px;color:var(--color-text-secondary);}
+.param-row{display:flex;align-items:center;gap:10px;}
+.param-val{font-size:15px;font-weight:500;color:var(--color-text-primary);min-width:32px;}
+input[type=range]{flex:1;}
+.sailors-row{display:flex;gap:8px;flex-wrap:wrap;}
+.sailor-btn{width:36px;height:36px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);font-size:13px;font-weight:500;color:var(--color-text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.12s;}
+.sailor-btn.active{background:#E6F1FB;color:#0C447C;border-color:#85B7EB;}
+.waves-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;}
+.wave-btn{padding:5px 12px;border-radius:99px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);font-size:12px;font-weight:500;color:var(--color-text-secondary);cursor:pointer;transition:all 0.12s;}
+.wave-btn.active{background:#E6F1FB;color:#0C447C;border-color:#85B7EB;}
+.focus-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;}
+.focus-btn{padding:5px 12px;border-radius:99px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);font-size:12px;font-weight:500;color:var(--color-text-secondary);cursor:pointer;transition:all 0.12s;}
+.focus-btn.active{background:#EEEDFE;color:#3C3489;border-color:#AFA9EC;}
+.gen-btn{width:100%;padding:10px;border-radius:var(--border-radius-md);border:1px solid #378ADD;background:#E6F1FB;color:#0C447C;font-size:14px;font-weight:500;cursor:pointer;transition:all 0.15s;margin-top:4px;}
+.gen-btn:hover{background:#B5D4F4;}
+.gen-btn:active{transform:scale(0.98);}
+.results-section{margin-top:4px;}
+.results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.results-title{font-size:16px;font-weight:500;color:var(--color-text-primary);}
+.results-count{font-size:12px;color:var(--color-text-secondary);}
+.exo-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:8px;overflow:hidden;}
+.exo-card.starred{border-color:#EF9F27;}
+.exo-head{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;}
+.exo-cat{font-size:10px;font-weight:500;padding:2px 8px;border-radius:99px;white-space:nowrap;}
+.exo-name{font-size:14px;font-weight:500;color:var(--color-text-primary);flex:1;}
+.exo-dur{font-size:11px;color:var(--color-text-secondary);white-space:nowrap;}
+.exo-star{font-size:16px;cursor:pointer;padding:2px 6px;color:var(--color-text-tertiary);transition:color .12s;}
+.exo-star.on{color:#BA7517;}
+.chev{font-size:11px;color:var(--color-text-tertiary);}
+.exo-body{display:none;border-top:0.5px solid var(--color-border-tertiary);padding:12px 14px;}
+.exo-card.open .exo-body{display:block;}
+.exo-desc{font-size:13px;color:var(--color-text-secondary);margin-bottom:10px;line-height:1.55;}
+.exo-steps{margin-bottom:10px;}
+.exo-step{font-size:13px;color:var(--color-text-primary);padding:4px 0;border-bottom:0.5px solid var(--color-border-tertiary);line-height:1.5;}
+.exo-step:last-child{border-bottom:none;}
+.exo-tip{background:#E6F1FB;border-radius:var(--border-radius-md);padding:7px 10px;font-size:12px;color:#185FA5;line-height:1.4;}
+.exo-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;}
+.exo-tag{font-size:10px;padding:2px 7px;border-radius:99px;}
+.empty-state{text-align:center;padding:32px 16px;color:var(--color-text-secondary);font-size:13px;}
+.add-section{margin-top:4px;}
+.add-form{display:grid;gap:10px;}
+.add-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.form-group{display:flex;flex-direction:column;gap:4px;}
+.form-label{font-size:12px;color:var(--color-text-secondary);}
+input[type=text],textarea,select{width:100%;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:7px 10px;font-size:13px;color:var(--color-text-primary);background:var(--color-background-primary);font-family:var(--font-sans);}
+textarea{resize:vertical;min-height:64px;}
+.add-btn{padding:8px 16px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);font-size:13px;font-weight:500;cursor:pointer;transition:all .12s;}
+.add-btn:hover{background:var(--color-background-primary);}
+.add-btn.primary{background:#E6F1FB;color:#0C447C;border-color:#85B7EB;}
+.add-btn.primary:hover{background:#B5D4F4;}
+.del-btn{font-size:11px;color:var(--color-text-tertiary);background:none;border:none;cursor:pointer;padding:2px 6px;border-radius:4px;}
+.del-btn:hover{color:#A32D2D;background:#FCEBEB;}
+.tab-row{display:flex;gap:0;margin-bottom:20px;border-bottom:0.5px solid var(--color-border-tertiary);}
+.tab{padding:8px 16px;font-size:13px;font-weight:500;color:var(--color-text-secondary);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-0.5px;transition:all .12s;}
+.tab.active{color:#185FA5;border-bottom-color:#185FA5;}
+.wind-indicator{display:flex;gap:4px;align-items:center;margin-top:6px;}
+.wi-seg{height:6px;border-radius:99px;transition:background .15s;}
+.cond-badge{font-size:11px;font-weight:500;padding:2px 9px;border-radius:99px;margin-left:8px;}
+.info-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.info-chip{font-size:11px;padding:3px 9px;border-radius:99px;background:var(--color-background-secondary);color:var(--color-text-secondary);}
+</style>
+
+<div class="app">
+<div class="app-title">ILCA 6 — Générateur de séance</div>
+<div class="app-sub">Renseigne les conditions du jour, génère ta séance et ajoute tes propres exercices.</div>
+
+<div class="tab-row">
+  <div class="tab active" data-tab="session">Séance</div>
+  <div class="tab" data-tab="add">Ajouter un exercice</div>
+  <div class="tab" data-tab="all">Tous les exercices</div>
+</div>
+
+<div id="tab-session">
+  <div class="card">
+    <div class="section-label">Conditions du jour</div>
+    <div class="params-grid">
+      <div class="param-block">
+        <div class="param-label">Vent (nœuds)</div>
+        <div class="param-row">
+          <input type="range" id="wind" min="1" max="35" value="12" step="1">
+          <span class="param-val" id="wind-val">12</span>
+          <span style="font-size:11px;color:var(--color-text-tertiary);">nd</span>
+        </div>
+        <div class="wind-indicator" id="wind-indicator"></div>
+      </div>
+      <div class="param-block">
+        <div class="param-label">Vagues</div>
+        <div class="waves-row" id="waves-row">
+          <button class="wave-btn active" data-v="flat">Plate</button>
+          <button class="wave-btn" data-v="small">Courtes</button>
+          <button class="wave-btn" data-v="medium">Moyennes</button>
+          <button class="wave-btn" data-v="big">Longues</button>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:16px;">
+      <div class="param-label">Nombre de bateaux</div>
+      <div class="sailors-row" id="sailors-row">
+        <button class="sailor-btn active" data-n="1">1</button>
+        <button class="sailor-btn" data-n="2">2</button>
+        <button class="sailor-btn" data-n="3">3</button>
+        <button class="sailor-btn" data-n="4">4</button>
+        <button class="sailor-btn" data-n="5">5+</button>
+        <button class="sailor-btn" data-n="10">10+</button>
+        <button class="sailor-btn" data-n="20">20+</button>
+      </div>
+    </div>
+    <div style="margin-top:16px;">
+      <div class="param-label">Focus de la séance (optionnel)</div>
+      <div class="focus-row" id="focus-row">
+        <button class="focus-btn active" data-f="all">Tout</button>
+        <button class="focus-btn" data-f="vitesse">Vitesse</button>
+        <button class="focus-btn" data-f="tactique">Tactique</button>
+        <button class="focus-btn" data-f="manoeuvre">Manœuvres</button>
+        <button class="focus-btn" data-f="physique">Physique</button>
+        <button class="focus-btn" data-f="reglages">Réglages</button>
+      </div>
+    </div>
+    <button class="gen-btn" id="genBtn" style="margin-top:16px;">Générer ma séance</button>
+  </div>
+
+  <div class="results-section" id="results"></div>
+</div>
+
+<div id="tab-add" style="display:none;">
+  <div class="card">
+    <div class="section-label">Nouvel exercice</div>
+    <div class="add-form">
+      <div class="form-group">
+        <div class="form-label">Nom de l'exercice *</div>
+        <input type="text" id="new-name" placeholder="Ex : Contre-la-montre au près">
+      </div>
+      <div class="add-row">
+        <div class="form-group">
+          <div class="form-label">Catégorie</div>
+          <select id="new-cat">
+            <option value="vitesse">Vitesse</option>
+            <option value="tactique">Tactique</option>
+            <option value="manoeuvre">Manœuvres</option>
+            <option value="physique">Physique</option>
+            <option value="reglages">Réglages</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <div class="form-label">Durée</div>
+          <input type="text" id="new-dur" placeholder="Ex : 30 min">
+        </div>
+      </div>
+      <div class="add-row">
+        <div class="form-group">
+          <div class="form-label">Vent min (nd)</div>
+          <input type="text" id="new-wmin" placeholder="Ex : 8">
+        </div>
+        <div class="form-group">
+          <div class="form-label">Vent max (nd)</div>
+          <input type="text" id="new-wmax" placeholder="Ex : 20">
+        </div>
+      </div>
+      <div class="add-row">
+        <div class="form-group">
+          <div class="form-label">Bateaux min</div>
+          <select id="new-boatmin">
+            <option value="1">1 (solo)</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <div class="form-label">Vagues adaptées</div>
+          <select id="new-waves" multiple style="min-height:72px;">
+            <option value="flat" selected>Plate</option>
+            <option value="small" selected>Courtes</option>
+            <option value="medium" selected>Moyennes</option>
+            <option value="big" selected>Longues</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Description courte</div>
+        <textarea id="new-desc" placeholder="En quoi consiste l'exercice..."></textarea>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Étapes / déroulé (une par ligne)</div>
+        <textarea id="new-steps" placeholder="Étape 1&#10;Étape 2&#10;Étape 3" style="min-height:90px;"></textarea>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Conseil clé (optionnel)</div>
+        <input type="text" id="new-tip" placeholder="Le point technique essentiel...">
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="add-btn primary" id="saveBtn">Enregistrer l'exercice</button>
+        <button class="add-btn" id="clearBtn">Effacer</button>
+      </div>
+      <div id="add-feedback" style="font-size:12px;color:var(--color-text-secondary);display:none;"></div>
+    </div>
+  </div>
+</div>
+
+<div id="tab-all" style="display:none;">
+  <div class="card" style="margin-bottom:12px;">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <span style="font-size:12px;color:var(--color-text-secondary);">Filtrer :</span>
+      <button class="wave-btn active" data-filter="all" id="filter-all">Tous</button>
+      <button class="wave-btn" data-filter="vitesse">Vitesse</button>
+      <button class="wave-btn" data-filter="tactique">Tactique</button>
+      <button class="wave-btn" data-filter="manoeuvre">Manœuvres</button>
+      <button class="wave-btn" data-filter="physique">Physique</button>
+      <button class="wave-btn" data-filter="reglages">Réglages</button>
+      <button class="wave-btn" data-filter="custom">Mes exercices</button>
+    </div>
+  </div>
+  <div id="all-list"></div>
+</div>
+
+</div>
+
+<script>
+const CAT_STYLES = {
+  vitesse:   {bg:'#E1F5EE',txt:'#085041'},
+  tactique:  {bg:'#EEEDFE',txt:'#3C3489'},
+  manoeuvre: {bg:'#FAEEDA',txt:'#633806'},
+  physique:  {bg:'#FBEAF0',txt:'#72243E'},
+  reglages:  {bg:'#E6F1FB',txt:'#0C447C'},
+};
+const CAT_LABELS = {vitesse:'Vitesse',tactique:'Tactique',manoeuvre:'Manœuvres',physique:'Physique',reglages:'Réglages'};
+const BASE_EXERCISES = [
+  {id:'b1',cat:'vitesse',name:'Bords de près VMG comparés',dur:'35 min',wmin:6,wmax:35,boatmin:1,waves:['flat','small','medium','big'],
+   desc:'Travail du VMG en alternant différents réglages de manière systématique pour trouver la configuration optimale dans les conditions du jour.',
+   steps:['15 min échauffement : bords libres pour sentir la brise','Série de 4 bords de 5 min en changeant UN paramètre à la fois (cunningham, bordure, hale-bas)','Noter mentalement l\'impact de chaque réglage sur la vitesse ressentie','Dernier bord : appliquer la meilleure config identifiée'],
+   tip:'Changer un seul paramètre à la fois — sinon impossible de savoir ce qui a eu un effet.'},
+  {id:'b2',cat:'vitesse',name:'Circuit triangle répété',dur:'45 min',wmin:8,wmax:35,boatmin:2,waves:['flat','small','medium','big'],
+   desc:'Parcours triangle répété en flotte pour travailler la vitesse sur toutes les allures en situation de course.',
+   steps:['Poser un parcours triangle (3 bouées si possible)','Départ commun toutes les 10 min, 4 à 6 répétitions','Changer de rôle à chaque manche : offensif / défensif','Débrief rapide entre chaque passage'],
+   tip:'Le triangle force à travailler près ET portant. Ne pas négliger les arrondis de marque — c\'est là que tout se joue.'},
+  {id:'b3',cat:'vitesse',name:'Portant — angle et surfage',dur:'30 min',wmin:9,wmax:35,boatmin:1,waves:['small','medium','big'],
+   desc:'Travail de l\'angle optimal au portant et des techniques de surfage de vague pour maximiser la VMG descente.',
+   steps:['Bords de portant en variant l\'angle : 120°, 135°, 150° (mesure au cap ou ressenti)','Tester le pompage sur les vagues (selon règles de course)','Identifier l\'angle où le bateau surfe le mieux dans ces vagues','5 min de portant plein pot pour intégrer les sensations'],
+   tip:'En vagues, regarder vers l\'avant pour anticiper la vague suivante — pas seulement sous le vent.'},
+  {id:'b4',cat:'tactique',name:'Départs simulés',dur:'40 min',wmin:4,wmax:25,boatmin:1,waves:['flat','small','medium'],
+   desc:'Répétition intensive des départs pour maîtriser le timing, la position sur la ligne et l\'accélération au top.',
+   steps:['Définir une ligne imaginaire (deux bouées ou deux repères à terre)','Minuterie : approcher la ligne à J-1 min, tenir le timing','6 à 8 départs simulés en variant le côté : babord, tribord, centre','Après chaque départ : 3 min de près à fond pour sentir l\'accélération','Évaluer : était-on en avance, juste, en retard ?'],
+   tip:'Le meilleur départ c\'est celui où on franchit la ligne à pleine vitesse pile au top, pas celui où on est le plus avancé.'},
+  {id:'b5',cat:'tactique',name:'Croisements et priorités',dur:'35 min',wmin:7,wmax:25,boatmin:2,waves:['flat','small','medium'],
+   desc:'Exercice de prise de décision aux croisements : quand passer devant, quand passer derrière, quand tirer un bord.',
+   steps:['Par deux : un bateau "attaquant", un "défenseur"','Situation imposée : croisement tribord/babord à répéter 8 fois','Varier la distance à la bouée au moment du croisement','Échanger les rôles toutes les 4 répétitions','Débrief : quelle décision était gagnante dans ces conditions ?'],
+   tip:'La règle de base : si tu passes derrière, assure-toi de gagner suffisamment au prochain bord pour que ça vaille le coup.'},
+  {id:'b6',cat:'tactique',name:'Gestion de flotte — couverture',dur:'40 min',wmin:6,wmax:25,boatmin:3,waves:['flat','small','medium','big'],
+   desc:'Simule la gestion de la position en tête : couvrir sans se laisser déborder, protéger ses gains.',
+   steps:['Un bateau leader, les autres chasseurs','Le leader doit maintenir sa position pendant 15 min de près','Règle : pas de grand bord solitaire — rester dans la zone de couverture','Tournus : chaque bateau passe leader à tour de rôle','Débrief collectif sur les décisions prises'],
+   tip:'La couverture parfaite = se placer entre l\'adversaire et la marque, pas forcément devant lui.'},
+  {id:'b7',cat:'manoeuvre',name:'Virements en série — précision',dur:'30 min',wmin:5,wmax:35,boatmin:1,waves:['flat','small','medium'],
+   desc:'Répétition intensive des virements pour réduire la perte de vitesse et automatiser le geste.',
+   steps:['Bords courts de 2–3 min, virer en cible (bouée ou repère)','Objectif : reprendre le VMG en moins de 15 secondes après chaque virement','Varier le tempo : virement rapide, virement slow (dans une molle)','10 virements consécutifs sans pause — noter celui où la perte est minimale'],
+   tip:'Le virement ILCA parfait : regarder devant (pas la voile), passer en douceur, border la GV progressivement.'},
+  {id:'b8',cat:'manoeuvre',name:'Empannages contrôlés',dur:'25 min',wmin:5,wmax:20,boatmin:1,waves:['flat','small','medium'],
+   desc:'Maîtrise de l\'empannage, particulièrement délicat en solitaire avec une GV.',
+   steps:['Bords de portant de 3 min, empanner sur une cible','Corps à l\'intérieur dans l\'empannage, puis passage rapide côté extérieur','Bôme sous contrôle : ne pas laisser partir brusquement','Varier : empannage direct, empannage en abattant progressivement','8 répétitions minimum'],
+   tip:'L\'empannage sauvage en ILCA est la cause n°1 de dessalage au portant. Toujours anticiper le passage de bôme.'},
+  {id:'b9',cat:'manoeuvre',name:'Arrondi de marque',dur:'35 min',wmin:5,wmax:25,boatmin:2,waves:['flat','small','medium'],
+   desc:'Travail de l\'arrondi de marque au vent et sous le vent, souvent décisif en régate.',
+   steps:['Poser une bouée. Arriver à tour de rôle depuis différents angles','Arrondi marque au vent : serrer la bouée, virer au plus près, accélérer','Arrondi marque sous le vent : empanner tôt, bouée au plus court, trimmer la GV vite','En flotte : gérer l\'arrivée en groupe — priorité, positionnement','10 arrondis de chaque type'],
+   tip:'Serrer la bouée = shorter le chemin. 1 mètre de trop sur 10 arrondis = plusieurs longueurs perdues.'},
+  {id:'b10',cat:'manoeuvre',name:'Dessalage et redressement',dur:'30 min',wmin:12,wmax:35,boatmin:1,waves:['flat','small','medium'],
+   desc:'Entraînement au dessalage volontaire et redressement rapide — compétence essentielle en fort vent.',
+   steps:['Provoquer un dessalage contrôlé depuis le bord','Redressement ILCA : monter sur la dérive, dos à la voile, tirer le bord de fuite','Objectif : redressé et en route en moins de 40 secondes','Répéter 5 fois, noter le temps à chaque tentative','Variante : redressement face au vent (cas d\'un dessalage complet)'],
+   tip:'Un dessalage bien géré ne fait perdre que 30–40 secondes. Paniquer en coûte le triple.'},
+  {id:'b11',cat:'physique',name:'Rappel long — bords enchaînés',dur:'45 min',wmin:10,wmax:35,boatmin:1,waves:['flat','small','medium','big'],
+   desc:'Séance d\'endurance physique sur l\'eau : rappel continu pour développer la résistance musculaire spécifique.',
+   steps:['Bords de près enchaînés sans pause — traité comme un effort physique continu','Objectif : maintenir le même engagement au rappel du 1er au dernier bord','Virer dès que la fatigue te pousse à relâcher le rappel','Varier l\'intensité : rappel maximal en rafale, semi-rappel dans les molles'],
+   tip:'Si tu relâches le rappel pour souffler, tu laisses le bateau gîter — tu perds vitesse ET tu fatigues plus. Mieux vaut virer.'},
+  {id:'b12',cat:'physique',name:'Fractionné sur l\'eau',dur:'40 min',wmin:9,wmax:35,boatmin:1,waves:['flat','small','medium','big'],
+   desc:'Intervalles d\'effort intense alternés avec récupération active, pour développer la puissance aérobie spécifique.',
+   steps:['Échauffement : 10 min bords libres','4× : 4 min à fond (rappel maximal, vitesse prioritaire) / 3 min récupération au portant','Les 4 min d\'effort = bords de près enchaînés, virements rapides','Récupération = portant tranquille, respiration','Retour calme 10 min'],
+   tip:'Simule l\'effort d\'un long bord serré en régate. Si tu arrives au 4e intervalle sans avoir perdu en qualité, tu es prêt.'},
+  {id:'b13',cat:'reglages',name:'Test cunningham systématique',dur:'30 min',wmin:6,wmax:35,boatmin:1,waves:['flat','small','medium'],
+   desc:'Protocole de test du cunningham pour trouver le réglage optimal dans les conditions actuelles.',
+   steps:['Bord de référence 5 min, cunningham neutre — noter la vitesse et les sensations','Bord 5 min cunningham très chargé : comparer la gîte, l\'équilibre barre','Bord 5 min cunningham relâché : comparer l\'entrée en puissance','Bord 5 min avec le réglage jugé optimal','Conclusion : dans ces conditions, quel cunningham pour le près ?'],
+   tip:'Plus le vent est fort, plus le cunningham se charge. Repère visuel : le creux de la voile doit se déplacer vers le mât.'},
+  {id:'b14',cat:'reglages',name:'Équilibre de barre — assiette longitudinale',dur:'25 min',wmin:6,wmax:25,boatmin:1,waves:['flat','small','medium','big'],
+   desc:'Travail sur l\'assiette du bateau pour minimiser la gîte et la résistance à l\'avancement.',
+   steps:['Bord de près : identifier si le bateau "pousse" (barre au vent) ou "abat" (barre sous le vent)','Ajuster le poids longitudinal : reculer légèrement si pousse, avancer si abat','Tester au portant : assiette vers l\'arrière pour surfer, vers l\'avant dans les vagues courtes','Objectif : barre neutre, bateau équilibré, effort minimal','Répéter dans les deux allures, noter les positions optimales'],
+   tip:'Un bateau mal équilibré fatigue autant le skipper que le vent. La barre doit être légère.'},
+  {id:'b15',cat:'reglages',name:'Comparaison hale-bas fort vent',dur:'25 min',wmin:14,wmax:35,boatmin:1,waves:['flat','small','medium'],
+   desc:'Trouver le bon compromis de hale-bas en conditions de vent frais pour dépuissancer sans perdre trop de traction.',
+   steps:['3 configurations de hale-bas : léger / moyen / chargé','Bord de 5 min par configuration, noter : gîte, équilibre, vitesse','Hale-bas chargé en fort vent = ferme le twist de la voile, réduit la puissance par le haut','Hale-bas trop léger = voile qui vrille, pousse la tête du bateau sous le vent','Choisir la config gagnante pour ce vent'],
+   tip:'Hale-bas et cunningham se travaillent ensemble. En rafale : cunningham + hale-bas chargés. Dans la molle : relâcher les deux.'},
+  {id:'b16',cat:'reglages',name:'Navigation sans safran (Équilibre)',dur:'30 min',wmin:4,wmax:12,boatmin:1,waves:['flat'],desc:'Apprendre à diriger son ILCA uniquement avec l\'assiette et les réglages de voile pour comprendre l\'équilibre de la carène.',steps:['Relever ou bloquer le safran parfaitement dans l\'axe du bateau','Utiliser la gîte pour lofer (gîte à la contre) ou abattre (gîte sous le vent)','Ajuster l\'écoute en simultané : border pour lofer, choquer pour abattre','Réussir un parcours entre deux bouées sans jamais toucher à la barre'],tip:'C\'est l\'exercice ultime pour comprendre que la barre n\'est qu\'un frein si le bateau est mal équilibré.'},
+  {id:'b17',cat:'manoeuvre',name:'Le 720 express',dur:'15 min',wmin:10,wmax:25,boatmin:1,waves:['flat','small','medium'],desc:'Enchaîner deux tours complets le plus vite possible pour simuler une réparation de pénalité en course.',steps:['Naviguer à pleine vitesse au près','Au sifflet, effectuer deux virements et deux empannages consécutifs (720°)','Relancer le bateau immédiatement en rappel maximum','Chronométrer le temps entre le signal et le retour à la VMG max'],tip:'Travaillez le passage de la bôme et la gestion de l\'écoute pour éviter les nœuds pendant la rotation.'},
+  {id:'b18',cat:'tactique',name:'Le couloir étroit',dur:'40 min',wmin:5,wmax:20,boatmin:3,waves:['flat','small','medium','big'],desc:'Régate sur un parcours très étroit pour forcer les situations de contact et les choix tactiques rapides.',steps:['Mouiller un parcours avec deux bouées latérales créant un "couloir" de 30m de large','Interdiction de sortir des limites du couloir sous peine de disqualification','Enchaîner des mini-manches de 5 minutes avec des départs groupés','Forcer les refus de bâbord et la gestion des déventés dans un espace restreint'],tip:'Anticipez votre virement deux longueurs avant la limite du couloir pour ne pas vous faire enfermer.'},
+  {id:'b19',cat:'vitesse',name:'Pompage et Surf au portant',dur:'25 min',wmin:12,wmax:25,boatmin:2,waves:['medium','big'],desc:'Maximiser la vitesse au portant en utilisant l\'énergie de la vague et le pompage autorisé (Règle 42).',steps:['Se placer au plein vent arrière ou grand largue','Identifier une vague qui arrive sous le tableau arrière','Donner un coup de pompe sec sur l\'écoute pour accrocher le surf','Lancer le corps vers l\'avant au moment du départ au surf pour aider la descente'],tip:'Le timing est plus important que la force : pomper trop tôt fatigue pour rien, pomper trop tard fait perdre la vague.'},
+  {id:'b20',cat:'physique',name:'Parcours commando (Sans sangles)',dur:'20 min',wmin:4,wmax:10,boatmin:1,waves:['flat','small'],desc:'Naviguer au près sans utiliser les sangles de rappel pour forcer le travail des abdominaux et de l\'équilibre.',steps:['Réaliser un triangle classique mais interdiction de glisser les pieds sous les sangles','Utiliser le poids du corps en restant assis à l\'intérieur ou sur le plat-bord','Gérer la puissance de la voile uniquement en choquant pour garder le bateau plat','Travailler la fluidité des mouvements lors des virements'],tip:'Cet exercice développe un "gainage dynamique" et une sensibilité accrue à la pression du vent.'},
+  {id:'b21',cat:'manoeuvre',name:'Virement bascule (Roll Tack)',dur:'25 min',wmin:2,wmax:10,boatmin:1,waves:['flat'],desc:'Optimiser le virement par petit temps en utilisant le poids pour relancer le bateau.',steps:['Engager le virement en créant une gîte sous le vent','Basculer brutalement au rappel au passage du vent pour fouetter la voile','Relancer en choquant un peu d\'écoute au moment du rappel','Répéter 15 fois pour automatiser le transfert de poids'],tip:'Le but est de ressortir du virement plus vite qu\'on y est entré.'},
+  {id:'b22',cat:'vitesse',name:'Navigation "High Mode"',dur:'30 min',wmin:12,wmax:25,boatmin:2,waves:['flat','small','medium','big'],desc:'Travailler la capacité à pointer très haut (serrer le vent) sans décrocher.',steps:['Deux bateaux côte à côte au près','Le bateau sous le vent tente de "serrer" au maximum pour gêner celui au vent','Gérer le réglage de la bordure et du hale-bas pour garder de la puissance','Tenir 5 min et comparer la distance latérale gagnée'],tip:'En High Mode, on accepte de perdre 2% de vitesse pour gagner 5% de cap.'},
+  {id:'b23',cat:'tactique',name:'Le lièvre et les chiens',dur:'40 min',wmin:6,wmax:25,boatmin:3,waves:['flat','small','medium','big'],desc:'Exercice de défense de position contre plusieurs attaquants.',steps:['Un lièvre part avec 5 longueurs d\'avance','Les autres partent derrière et doivent le doubler par tous les moyens','Le lièvre doit couvrir les attaques de chaque côté alternativement','Changement de lièvre toutes les 10 min'],tip:'Priorise toujours le bateau le plus proche de la bouée ou le plus rapide.'},
+  {id:'b24',cat:'reglages',name:'Marquage de bouts de réglages',dur:'20 min',wmin:4,wmax:20,boatmin:1,waves:['flat'],desc:'Étalonner ses réglages (Cunningham, Bordure, Hale-bas) pour retrouver ses bases.',steps:['Naviguer au près dans les conditions idéales','Marquer au feutre indélébile les bouts sur les taquets une fois le réglage parfait','Tester un réglage "molle" et un réglage "brise" et marquer également','Répéter pour le portant'],tip:'Les marques permettent de régler le bateau instantanément après un arrondi de bouée.'},
+  {id:'b25',cat:'physique',name:'Standing Sailing (Debout)',dur:'15 min',wmin:2,wmax:8,boatmin:1,waves:['flat'],desc:'Améliorer son équilibre général et sa perception des mouvements du bateau.',steps:['Naviguer debout dans le cockpit à toutes les allures','Gérer les virements de bord sans s\'asseoir','Maintenir l\'équilibre uniquement par l\'appui des jambes et la tension d\'écoute','Essayer de garder le mât le plus vertical possible'],tip:'Excellent pour ressentir comment le poids impacte immédiatement la gîte.'},
+  {id:'b26',cat:'manoeuvre',name:'Empannage "S-Curve"',dur:'30 min',wmin:15,wmax:30,boatmin:1,waves:['medium','big'],desc:'Technique d\'empannage sécurisé dans la brise en décrivant un S.',steps:['Lancer le bateau au surf sur une vague','Abattre franchement pendant le surf (bateau bien à plat)','Faire passer la bôme à la main si nécessaire','Lofer immédiatement après le passage pour stabiliser le bateau'],tip:'Ne jamais empanner quand le bateau ralentit dans le creux de la vague.'},
+  {id:'b27',cat:'vitesse',name:'Speed Test Low & Fast',dur:'30 min',wmin:10,wmax:20,boatmin:2,waves:['flat','small','medium'],desc:'Travailler la vitesse pure en naviguant un peu plus débridé que le cap optimal.',steps:['Deux bateaux au près','L\'un navigue au cap max, l\'autre choque 5cm d\'écoute et abat de 3 degrés','Comparer après 3 min qui est devant en VMG','Inverser les rôles'],tip:'Parfois, abattre un peu permet de doubler par dessous grâce à une vitesse bien supérieure.'},
+  {id:'b28',cat:'tactique',name:'Départ sans montre',dur:'35 min',wmin:5,wmax:20,boatmin:2,waves:['flat','small','medium'],desc:'Développer son sens du timing et de l\'espace sans l\'aide du chrono.',steps:['Lancer un compte à rebours de 3 min via l\'entraîneur (sifflet)','Interdiction pour les coureurs d\'utiliser leur montre','Se positionner et déclencher l\'accélération au feeling','Analyser l\'écart au top réel'],tip:'Regardez les autres bateaux, leur proximité avec la ligne est votre meilleur indicateur.'},
+  {id:'b29',cat:'manoeuvre',name:'Le 360 de bouée',dur:'25 min',wmin:6,wmax:18,boatmin:1,waves:['flat','small'],desc:'Enchaîner virement et empannage autour d\'une bouée sans s\'arrêter.',steps:['Arriver au près sur une bouée','Virement de bord très serré autour de la marque','Enchaîner immédiatement par un empannage pour revenir sur le bord initial','Répéter en tournant dans l\'autre sens'],tip:'C\'est un excellent exercice pour la coordination barre/écoute/poids.'},
+  {id:'b30',cat:'reglages',name:'Hale-bas au portant',dur:'20 min',wmin:10,wmax:25,boatmin:1,waves:['small','medium','big'],desc:'Trouver l\'ouverture de chute idéale pour surfer sans déraper.',steps:['Au vent arrière, tester 3 tensions de hale-bas','Trop tendu : le bateau est stable mais lent','Trop mou : la tête de voile s\'ouvre trop et le bateau devient instable','Trouver le point où la voile "propulse" sans faire tanguer le bateau'],tip:'Dans la brise, choquer un peu de hale-bas au portant stabilise le bateau.'},
+  {id:'b31',cat:'tactique',name:'Le Couloir à Cadre Mobile',dur:'45 min',wmin:6,wmax:25,boatmin:5,waves:['flat','small','medium','big'],desc:'Naviguer au près dans un espace restreint délimité par deux bateaux moteurs. Sortie de cadre = pénalité.',steps:['Deux bateaux moteurs montent au près parallèlement à 40m d\'écart','La flotte doit rester entre les deux bateaux','Priorité standard, mais celui qui touche ou dépasse la limite extérieure prend un 360','Le cadre peut se rétrécir pour augmenter la difficulté'],tip:'Force le travail de virement sous le vent (leeboard) pour rester dans le paquet sans sortir.'},
+  {id:'b32',cat:'tactique',name:'Rolling Start (3-6-9)',dur:'40 min',wmin:5,wmax:25,boatmin:3,waves:['flat','small','medium'],desc:'Série de départs enchaînés pour travailler la relance et le positionnement immédiat.',steps:['Lancer un chrono : départ réel à 3 min, à 6 min et à 9 min','Après chaque départ, faire un bord de près de 2 min puis redescendre','Le départ à 9 min lance une manche courte complète','Enchaîner 3 cycles complets (9 départs au total)'],tip:'Idéal pour travailler la gestion de la montre et la concentration sur une longue durée.'},
+  {id:'b33',cat:'manoeuvre',name:'Circling (Échauffement)',dur:'15 min',wmin:4,wmax:20,boatmin:2,waves:['flat','small'],desc:'Échauffement dynamique pour la coordination et la maîtrise des distances.',steps:['Tourner en cercle serré autour du bateau coach ou d\'une bouée','Maintenir une distance constante d\'une longueur entre chaque bateau','Au coup de sifflet, inverser le sens de rotation (virement ou empannage)','Interdiction de s\'arrêter ou de toucher les autres'],tip:'Regardez toujours deux bateaux devant vous pour anticiper les variations de vitesse.'},
+  {id:'b34',cat:'vitesse',name:'Le Lièvre aveugle',dur:'30 min',wmin:8,wmax:20,boatmin:2,waves:['flat','small','medium'],desc:'Suivre un leader sans regarder ses propres instruments ou fils de laine.',steps:['Un bateau leader règle son ILCA parfaitement','Le second bateau se place derrière et doit copier exactement l\'assiette et le cap du premier','Interdiction de regarder sa propre voile : tout au ressenti et à l\'observation du leader','Inverser les rôles toutes les 5 min'],tip:'Développe l\'œil pour "lire" la vitesse des adversaires et ajuster sa propre gîte par mimétisme.'},
+  {id:'b35',cat:'manoeuvre',name:'Stop & Go Tactique',dur:'20 min',wmin:6,wmax:15,boatmin:2,waves:['flat','small'],desc:'Travailler l\'arrêt et la relance pour bloquer un adversaire au départ.',steps:['Se placer en position de "parking" (face au vent) à côté d\'un adversaire','Au top, relancer le bateau le plus vite possible pour prendre l\'avantage','Objectif : être celui qui crée le premier décalage latéral','Répéter 10 fois de chaque côté'],tip:'L\'utilisation de la dérive et le coup de rein au moment de border sont les clés de la réussite.'},
+  {id:'b36',cat:'physique',name:'Survivor (Brise)',dur:'20 min',wmin:15,wmax:35,boatmin:1,waves:['medium','big'],desc:'Test de résistance ultime : enchaîner les manœuvres dictées par le coach jusqu\'à épuisement ou dessalage.',steps:['Naviguer dans une zone définie par vent fort','Suivre les ordres instantanés du coach : "360 !", "Empannage !", "Virement !", "720 !"','Interdiction de s\'arrêter ou de se mettre à la cape','Dernier bateau debout (sans dessaler) gagne la manche'],tip:'La gestion du souffle et l\'anticipation du passage de bôme sont vitales ici.'},
+  {id:'b37',cat:'tactique',name:'Montée/Descente (Flottes A & B)',dur:'60 min',wmin:5,wmax:25,boatmin:10,waves:['flat','small','medium','big'],desc:'Simulation de championnat avec poules de niveau. Les meilleurs montent, les derniers descendent.',steps:['Répartir la flotte en deux groupes (A et B) de manière aléatoire','Lancer des manches très courtes (6 min) avec départs décalés de 3 min','Les 2 premiers de la flotte B montent en A, les 2 derniers de la A descendent en B','Répéter 4 à 6 cycles pour stabiliser les niveaux'],tip:'La pression est maximale : chaque place compte pour ne pas être relégué.'},
+  {id:'b38',cat:'tactique',name:'Le Chasseur (Départ différé)',dur:'45 min',wmin:6,wmax:25,boatmin:10,waves:['flat','small','medium','big'],desc:'Handicap de temps pour tester la capacité de remontée des meilleurs et la défense des autres.',steps:['Séparer la flotte : les 5 "leaders" et les "poursuivants"','Lancer le départ des poursuivants en premier','Top départ pour les leaders 10 secondes après','Parcours banane classique : les leaders doivent remonter toute la flotte avant l\'arrivée'],tip:'Pour les leaders, il faut chercher le vent clair immédiatement. Pour les poursuivants, il faut couvrir agressivement.'},
+  {id:'b39',cat:'manoeuvre',name:'Départ Vent Arrière',dur:'30 min',wmin:8,wmax:20,boatmin:3,waves:['small','medium'],desc:'Travailler les départs aux allures portantes pour resserrer la flotte et tester le placement sous le vent.',steps:['Ligne de départ perpendiculaire au vent (procédure 3 min)','Départ au vent arrière vers une bouée située sous le vent','Gérer les déventés et les priorités bâbord/tribord d\'entrée de jeu','Remise à zéro des écarts pour créer du jeu tactique'],tip:'Celui qui arrive à garder son vent clair le plus longtemps prend un avantage décisif.'},
+  {id:'b40',cat:'manoeuvre',name:'Arrondi Sous le Vent Solo (Variantes)',dur:'30 min',wmin:5,wmax:25,boatmin:1,waves:['flat','small','medium'],desc:'Série technique sur le passage de marque sous le vent avec différentes contraintes.',steps:['Approche classique : arrondi serré et relance','Variante 2 : empannage obligatoire à l\'entrée des 3 longueurs','Variante 3 : passage "large-serré" pour protéger son intérieur','Répéter 5 fois chaque variante'],tip:'La réussite dépend de la vitesse à laquelle tu bordes ton écoute pendant le pivotement.'},
+  {id:'b41',cat:'manoeuvre',name:'Bataille à la Bouée Sous le Vent',dur:'40 min',wmin:6,wmax:25,boatmin:5,waves:['flat','small','medium'],desc:'Engagement tactique à haute densité sur une marque sous le vent.',steps:['Départ vent arrière en ligne à 10 longueurs de la bouée (procédure 3 min)','Arrivée groupée à la marque : bataille pour l\'engagement et l\'intérieur','Priorité absolue au respect des règles de course (RRS 18)','Sortie de bouée au près : le premier qui dégage son vent gagne'],tip:'Anticipe ton réglage de hale-bas et de bordure AVANT d\'arriver à la bouée pour être 100% efficace au près.'}
+];
+
+let exercises = [...BASE_EXERCISES];
+let customCount = 0;
+let openExo = null;
+let starredExos = new Set();
+let windVal = 12;
+let wavesVal = 'flat';
+let sailorsVal = 1;
+let focusVal = 'all';
+let activeTab = 'session';
+let allFilter = 'all';
+let generatedIds = [];
+
+function getCondLabel(w){
+  if(w<=8) return {label:'Petit temps',bg:'#E6F1FB',txt:'#0C447C'};
+  if(w<=15) return {label:'Brise établie',bg:'#EAF3DE',txt:'#27500A'};
+  if(w<=22) return {label:'Vent frais',bg:'#FAEEDA',txt:'#633806'};
+  return {label:'Fort vent',bg:'#FAECE7',txt:'#712B13'};
+}
+
+function renderWindIndicator(){
+  const segs = [
+    {max:8,bg:'#B5D4F4'},
+    {max:15,bg:'#97C459'},
+    {max:22,bg:'#EF9F27'},
+    {max:35,bg:'#D85A30'},
+  ];
+  const ind = document.getElementById('wind-indicator');
+  if(!ind) return;
+  const cond = getCondLabel(windVal);
+  ind.innerHTML = segs.map(s=>`<div class="wi-seg" style="background:${windVal<=s.max&&windVal>(s.max===8?0:segs[segs.indexOf(s)-1]?.max||0)?s.bg:s.bg+'44'};flex:1;height:6px;border-radius:99px;"></div>`).join('')
+    + `<span class="cond-badge" style="background:${cond.bg};color:${cond.txt};">${cond.label}</span>`;
+}
+
+function scoreExercise(ex){
+  let score = 0;
+  if(windVal >= ex.wmin && windVal <= ex.wmax) score += 3;
+  else if(windVal < ex.wmin) score -= 2;
+  else score -= 1;
+  if(ex.waves.includes(wavesVal)) score += 2;
+  if(sailorsVal >= ex.boatmin) score += 2;
+  else score -= 3;
+  if(focusVal === 'all' || ex.cat === focusVal) score += 2;
+  return score;
+}
+
+function filterAndRank(){
+  return [...exercises]
+    .map(ex => ({ex, score: scoreExercise(ex)}))
+    .filter(x => x.score >= 2 && (focusVal === 'all' || x.ex.cat === focusVal))
+    .sort((a,b) => b.score - a.score)
+    .slice(0, 6)
+    .map(x => x.ex);
+}
+
+function catStyle(cat){ return CAT_STYLES[cat] || {bg:'#F1EFE8',txt:'#444441'}; }
+
+function renderExoCard(ex, container, deletable=false){
+  const isOpen = openExo === ex.id;
+  const isStarred = starredExos.has(ex.id);
+  const cs = catStyle(ex.cat);
+  const div = document.createElement('div');
+  div.className = 'exo-card' + (isOpen?' open':'') + (isStarred?' starred':'');
+  div.dataset.id = ex.id;
+
+  const stepsHtml = (ex.steps||[]).map(s=>`<div class="exo-step">${s}</div>`).join('');
+  const tipHtml = ex.tip ? `<div class="exo-tip">${ex.tip}</div>` : '';
+  const delHtml = deletable ? `<button class="del-btn" data-del="${ex.id}" title="Supprimer">✕</button>` : '';
+
+  div.innerHTML = `
+    <div class="exo-head" data-id="${ex.id}">
+      <span class="exo-cat" style="background:${cs.bg};color:${cs.txt};">${CAT_LABELS[ex.cat]}</span>
+      <span class="exo-name">${ex.name}</span>
+      <span class="exo-dur">${ex.dur||''}</span>
+      <span class="exo-star${isStarred?' on':''}" data-star="${ex.id}">&#9733;</span>
+      ${delHtml}
+      <span class="chev">${isOpen?'▲':'▼'}</span>
+    </div>
+    <div class="exo-body">
+      <div class="exo-tags">
+        <span class="exo-tag" style="background:#E6F1FB;color:#0C447C;">${ex.wmin}–${ex.wmax} nd</span>
+        <span class="exo-tag" style="background:#EAF3DE;color:#27500A;">${ex.boatmin === 1 ? 'Solo ou plus' : ex.boatmin + ' bateaux min'}</span>
+        ${(ex.waves||[]).map(w=>({flat:'Plate',small:'Courtes',medium:'Moyennes',big:'Longues'}[w]||w)).map(w=>`<span class="exo-tag" style="background:#FAEEDA;color:#633806;">${w}</span>`).join('')}
+      </div>
+      ${ex.desc ? `<div class="exo-desc">${ex.desc}</div>` : ''}
+      <div class="exo-steps">${stepsHtml}</div>
+      ${tipHtml}
+    </div>`;
+
+  div.querySelector('.exo-head').addEventListener('click', e => {
+    if(e.target.dataset.star || e.target.dataset.del) return;
+    openExo = (openExo === ex.id) ? null : ex.id;
+    refreshResults();
+    refreshAll();
+  });
+
+  const starEl = div.querySelector('.exo-star');
+  if(starEl) starEl.addEventListener('click', e => {
+    e.stopPropagation();
+    if(starredExos.has(ex.id)) starredExos.delete(ex.id);
+    else starredExos.add(ex.id);
+    refreshResults();
+    refreshAll();
+  });
+
+  if(deletable){
+    const delEl = div.querySelector('.del-btn');
+    if(delEl) delEl.addEventListener('click', e => {
+      e.stopPropagation();
+      exercises = exercises.filter(x => x.id !== ex.id);
+      generatedIds = generatedIds.filter(id => id !== ex.id);
+      refreshResults();
+      refreshAll();
+    });
+  }
+
+  container.appendChild(div);
+}
+
+function refreshResults(){
+  const cont = document.getElementById('results');
+  if(!cont) return;
+  if(generatedIds.length === 0){cont.innerHTML='';return;}
+  const toShow = exercises.filter(e => generatedIds.includes(e.id));
+  const cond = getCondLabel(windVal);
+  const waveLabels = {flat:'Plate',small:'Courtes',medium:'Moyennes',big:'Longues'};
+  cont.innerHTML = '';
+  const hdr = document.createElement('div');
+  hdr.className = 'card';
+  hdr.innerHTML = `<div class="results-header">
+    <div class="results-title">Séance proposée</div>
+    <div class="results-count">${toShow.length} exercice${toShow.length>1?'s':''}</div>
+  </div>
+  <div class="info-row">
+    <span class="info-chip" style="background:${cond.bg};color:${cond.txt};">${cond.label} — ${windVal} nd</span>
+    <span class="info-chip">Vagues ${waveLabels[wavesVal]||wavesVal}</span>
+    <span class="info-chip">${sailorsVal === 5 ? '5+ bateaux' : sailorsVal + (sailorsVal>1?' bateaux':' bateau')}</span>
+    ${focusVal !== 'all' ? `<span class="info-chip" style="background:#EEEDFE;color:#3C3489;">Focus ${CAT_LABELS[focusVal]||focusVal}</span>` : ''}
+  </div>`;
+  cont.appendChild(hdr);
+  if(toShow.length === 0){
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.innerHTML = 'Aucun exercice adapté trouvé pour ces conditions.<br><span style="font-size:12px;">Essaie de changer le vent ou le focus.</span>';
+    cont.appendChild(empty);
+  } else {
+    toShow.forEach(ex => renderExoCard(ex, cont, ex.id.startsWith('c')));
+  }
+}
+
+function refreshAll(){
+  const cont = document.getElementById('all-list');
+  if(!cont) return;
+  cont.innerHTML = '';
+  const filtered = allFilter === 'all' ? exercises
+    : allFilter === 'custom' ? exercises.filter(e => e.id.startsWith('c'))
+    : exercises.filter(e => e.cat === allFilter);
+  if(filtered.length === 0){
+    cont.innerHTML = '<div class="empty-state">Aucun exercice dans cette catégorie.</div>';
+    return;
+  }
+  filtered.forEach(ex => renderExoCard(ex, cont, ex.id.startsWith('c')));
+}
+
+document.getElementById('wind').addEventListener('input', function(){
+  windVal = parseInt(this.value);
+  document.getElementById('wind-val').textContent = windVal;
+  renderWindIndicator();
+});
+
+document.querySelectorAll('#waves-row .wave-btn').forEach(b => b.addEventListener('click', function(){
+  document.querySelectorAll('#waves-row .wave-btn').forEach(x=>x.classList.remove('active'));
+  this.classList.add('active');
+  wavesVal = this.dataset.v;
+}));
+
+document.querySelectorAll('#sailors-row .sailor-btn').forEach(b => b.addEventListener('click', function(){
+  document.querySelectorAll('#sailors-row .sailor-btn').forEach(x=>x.classList.remove('active'));
+  this.classList.add('active');
+  sailorsVal = parseInt(this.dataset.n);
+}));
+
+document.querySelectorAll('#focus-row .focus-btn').forEach(b => b.addEventListener('click', function(){
+  document.querySelectorAll('#focus-row .focus-btn').forEach(x=>x.classList.remove('active'));
+  this.classList.add('active');
+  focusVal = this.dataset.f;
+}));
+
+document.getElementById('genBtn').addEventListener('click', function(){
+  const ranked = filterAndRank();
+  generatedIds = ranked.map(e=>e.id);
+  openExo = null;
+  refreshResults();
+  document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', function(){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  this.classList.add('active');
+  activeTab = this.dataset.tab;
+  document.getElementById('tab-session').style.display = activeTab==='session'?'':'none';
+  document.getElementById('tab-add').style.display = activeTab==='add'?'':'none';
+  document.getElementById('tab-all').style.display = activeTab==='all'?'':'none';
+  if(activeTab==='all') refreshAll();
+}));
+
+document.getElementById('saveBtn').addEventListener('click', function(){
+  const name = document.getElementById('new-name').value.trim();
+  if(!name){
+    const fb = document.getElementById('add-feedback');
+    fb.style.display='block'; fb.textContent='Le nom est obligatoire.';
+    return;
+  }
+  const waveSel = document.getElementById('new-waves');
+  const wvs = Array.from(waveSel.selectedOptions).map(o=>o.value);
+  customCount++;
+  const newEx = {
+    id: 'c'+customCount,
+    cat: document.getElementById('new-cat').value,
+    name,
+    dur: document.getElementById('new-dur').value.trim() || '—',
+    wmin: parseInt(document.getElementById('new-wmin').value)||1,
+    wmax: parseInt(document.getElementById('new-wmax').value)||35,
+    boatmin: parseInt(document.getElementById('new-boatmin').value)||1,
+    waves: wvs.length ? wvs : ['flat','small','medium','big'],
+    desc: document.getElementById('new-desc').value.trim(),
+    steps: document.getElementById('new-steps').value.split('\n').map(s=>s.trim()).filter(Boolean),
+    tip: document.getElementById('new-tip').value.trim(),
+  };
+  exercises.push(newEx);
+  const fb = document.getElementById('add-feedback');
+  fb.style.display='block';
+  fb.style.color='#085041';
+  fb.textContent='Exercice "'+name+'" ajouté avec succès !';
+  setTimeout(()=>{fb.style.display='none';},2500);
+  ['new-name','new-dur','new-wmin','new-wmax','new-desc','new-steps','new-tip'].forEach(id=>{document.getElementById(id).value='';});
+});
+
+document.getElementById('clearBtn').addEventListener('click', ()=>{
+  ['new-name','new-dur','new-wmin','new-wmax','new-desc','new-steps','new-tip'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('add-feedback').style.display='none';
+});
+
+document.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', function(){
+  document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('active'));
+  this.classList.add('active');
+  allFilter = this.dataset.filter;
+  refreshAll();
+}));
+
+renderWindIndicator();
+</script>
